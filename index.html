@@ -16,6 +16,9 @@
     <!-- Font Awesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
+    <!-- Supabase JS v2 SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <script>
         tailwind.config = {
             theme: {
@@ -85,12 +88,22 @@
                     <i class="fa-solid fa-book-open-reader text-xl"></i>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="text-base sm:text-xl font-bold text-slate-900 leading-tight truncate">ប្រព័ន្ធគ្រប់គ្រងបណ្ណាល័យ</h1>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-xl font-bold text-slate-900 leading-tight truncate">ប្រព័ន្ធគ្រប់គ្រងបណ្ណាល័យ</h1>
+                        <span id="db-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
+                            <span id="db-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                            <span id="db-status-text">LocalStorage</span>
+                        </span>
+                    </div>
                     <p class="text-xs text-slate-500 hidden sm:block truncate">កត់ត្រាអ្នកខ្ចី ស្ថានភាពសៀវភៅ និងរបាយការណ៍បណ្ណាល័យ</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <button type="button" onclick="openSupabaseModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 rounded-xl transition-colors">
+                    <i class="fa-solid fa-database"></i>
+                    <span class="hidden sm:inline">កំណត់ Supabase</span>
+                </button>
                 <button type="button" onclick="openAddBookModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-primary-700 bg-primary-50 hover:bg-primary-100 border border-primary-200/80 rounded-xl transition-colors">
                     <i class="fa-solid fa-book-medical"></i>
                     <span class="hidden md:inline">បន្ថែមសៀវភៅ</span>
@@ -101,7 +114,8 @@
                 </button>
                 <button type="button" onclick="exportToCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm shadow-emerald-600/20 transition-all active:scale-95">
                     <i class="fa-solid fa-file-excel"></i>
-                    <span>នាំចេញ CSV</span>
+                    <span class="hidden sm:inline">នាំចេញ CSV</span>
+                    <span class="sm:hidden">CSV</span>
                 </button>
             </div>
         </div>
@@ -119,7 +133,7 @@
                     <h2 id="stat-total" class="text-3xl font-bold text-slate-900">0</h2>
                     <p class="text-xs text-slate-400 mt-1">ចំនួនក្បាលក្នុងបញ្ជី</p>
                 </div>
-                <div class="w-13 h-13 w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl shrink-0">
+                <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl shrink-0">
                     <i class="fa-solid fa-layer-group"></i>
                 </div>
             </div>
@@ -174,8 +188,8 @@
                         <i class="fa-solid fa-id-card text-lg"></i>
                     </span>
                     <div>
-                        <h3 class="text-base sm:text-lg font-bold text-slate-900">ផ្ទាំងបញ្ចូលព័ត៌មានអ្នកខ្ចីសៀវភៅ (Quick Borrow)</h3>
-                        <p class="text-xs text-slate-600">បំពេញឈ្មោះអ្នកខ្ចី ព័ត៌មានទំនាក់ទំនង/ថ្នាក់/អត្តលេខ និងជ្រើសរើសសៀវភៅដើម្បីកត់ត្រាភ្លាមៗ</p>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900">ផ្ទាំងកត់ត្រាអ្នកខ្ចី (Quick Borrow)</h3>
+                        <p class="text-xs text-slate-600">បំពេញឈ្មោះអ្នកខ្ចី ថ្នាក់/អត្តលេខ/ទំនាក់ទំនង និងជ្រើសរើសសៀវភៅដើម្បីកត់ត្រាភ្លាមៗ</p>
                     </div>
                 </div>
                 <span id="quick-borrow-available-hint" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-800 self-start sm:self-auto">
@@ -195,10 +209,10 @@
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
                     </div>
 
-                    <!-- Contact / Class / ID -->
+                    <!-- Class / ID / Contact -->
                     <div class="lg:col-span-3">
                         <label for="quick-borrower-meta" class="block text-sm font-medium text-slate-700 mb-1.5">
-                            ទំនាក់ទំនង / ថ្នាក់ / អត្តលេខ <span class="text-rose-500">*</span>
+                            ថ្នាក់ / អត្តលេខ / ទំនាក់ទំនង <span class="text-rose-500">*</span>
                         </label>
                         <input type="text" id="quick-borrower-meta" required placeholder="ឧ. ថ្នាក់ 12A · 012 345 678"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
@@ -214,7 +228,7 @@
                                 class="flex-grow px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
                                 <!-- Populated dynamically with available books -->
                             </select>
-                            <input type="text" id="quick-book-code" placeholder="វាយកូដ ឧ. BK-001"
+                            <input type="text" id="quick-book-code" placeholder="កូដ ឧ. BK-001"
                                 class="sm:w-36 px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono uppercase focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
                         </div>
                     </div>
@@ -251,7 +265,7 @@
             </form>
         </section>
 
-        <!-- 3. Add New Book Form (Directly Accessible on Main Screen + Modal Option) -->
+        <!-- 3. Add New Book Form (Directly Accessible on Main Screen) -->
         <section aria-label="បញ្ចូលសៀវភៅថ្មី" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div class="px-5 py-4 bg-slate-50/70 border-b border-slate-200/80 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
@@ -264,39 +278,25 @@
 
             <form id="add-book-form" class="p-5 sm:p-6">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
-                    <!-- Book ID -->
+                    <!-- Book Code -->
                     <div class="lg:col-span-2">
-                        <label for="book-id" class="block text-sm font-medium text-slate-700 mb-1.5">លេខកូដសៀវភៅ <span class="text-rose-500">*</span></label>
-                        <input type="text" id="book-id" required placeholder="ឧ. BK-007"
+                        <label for="book-code" class="block text-sm font-medium text-slate-700 mb-1.5">លេខកូដសៀវភៅ <span class="text-rose-500">*</span></label>
+                        <input type="text" id="book-code" required placeholder="ឧ. BK-007"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
                     </div>
 
                     <!-- Book Title -->
-                    <div class="lg:col-span-4">
+                    <div class="lg:col-span-5">
                         <label for="book-title" class="block text-sm font-medium text-slate-700 mb-1.5">ចំណងជើងសៀវភៅ <span class="text-rose-500">*</span></label>
                         <input type="text" id="book-title" required placeholder="បញ្ចូលចំណងជើងសៀវភៅ..."
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
                     </div>
 
                     <!-- Author -->
-                    <div class="lg:col-span-3">
+                    <div class="lg:col-span-5">
                         <label for="book-author" class="block text-sm font-medium text-slate-700 mb-1.5">អ្នកនិពន្ធ <span class="text-rose-500">*</span></label>
                         <input type="text" id="book-author" required placeholder="ឈ្មោះអ្នកនិពន្ធ..."
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
-                    </div>
-
-                    <!-- Category -->
-                    <div class="lg:col-span-3">
-                        <label for="book-category" class="block text-sm font-medium text-slate-700 mb-1.5">ប្រភេទសៀវភៅ</label>
-                        <select id="book-category"
-                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
-                            <option value="អក្សរសិល្ប៍">អក្សរសិល្ប៍</option>
-                            <option value="ប្រវត្តិសាស្ត្រ">ប្រវត្តិសាស្ត្រ</option>
-                            <option value="វិទ្យាសាស្ត្រ">វិទ្យាសាស្ត្រ</option>
-                            <option value="បច្ចេកវិទ្យា">បច្ចេកវិទ្យា</option>
-                            <option value="អភិវឌ្ឍន៍ខ្លួន">អភិវឌ្ឍន៍ខ្លួន</option>
-                            <option value="ទូទៅ">ទូទៅ</option>
-                        </select>
                     </div>
                 </div>
 
@@ -335,6 +335,7 @@
                             <option value="all">ស្ថានភាព៖ ទាំងអស់</option>
                             <option value="available">នៅទំនេរ</option>
                             <option value="borrowed">កំពុងខ្ចី</option>
+                            <option value="overdue">ហួសកំណត់សង</option>
                         </select>
                     </div>
                 </div>
@@ -348,7 +349,6 @@
                             <th class="py-3.5 px-4 sm:px-6">លេខកូដ</th>
                             <th class="py-3.5 px-4 sm:px-6">ចំណងជើងសៀវភៅ</th>
                             <th class="py-3.5 px-4 sm:px-6">អ្នកនិពន្ធ</th>
-                            <th class="py-3.5 px-4 sm:px-6">ប្រភេទ</th>
                             <th class="py-3.5 px-4 sm:px-6">ស្ថានភាព & ព័ត៌មានអ្នកខ្ចី</th>
                             <th class="py-3.5 px-4 sm:px-6 text-right">សកម្មភាព</th>
                         </tr>
@@ -374,12 +374,65 @@
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-5 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
-            <p>© 2026 ប្រព័ន្ធគ្រប់គ្រងបណ្ណាល័យសាមញ្ញ (Library Management System)</p>
-            <p>ទិន្នន័យត្រូវបានរក្សាទុកដោយស្វ័យប្រវត្តិនៅក្នុងកម្មវិធីរុករក (LocalStorage)</p>
+            <p>© 2026 ប្រព័ន្ធគ្រប់គ្រងបណ្ណាល័យ (Library Management System)</p>
+            <p id="footer-storage-note">ប្រើប្រាស់ LocalStorage (អាចភ្ជាប់ Supabase PostgreSQL តាមប៊ូតុង «កំណត់ Supabase»)</p>
         </div>
     </footer>
 
-    <!-- Borrow Book Modal (Optional Quick Popup from Row Action) -->
+    <!-- Supabase Configuration Modal -->
+    <div id="supabase-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden modal-animate border border-slate-100">
+            <div class="px-6 py-4 bg-indigo-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-database"></i>
+                    <h3 class="text-base font-bold">កំណត់ការភ្ជាប់ Supabase PostgreSQL</h3>
+                </div>
+                <button type="button" onclick="closeSupabaseModal()" class="text-white/80 hover:text-white transition-colors p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="supabase-config-form" class="p-6 space-y-4">
+                <div class="p-3.5 bg-indigo-50/70 rounded-xl border border-indigo-100 text-xs text-slate-700 space-y-1">
+                    <p class="font-semibold text-indigo-900">របៀបភ្ជាប់ Table <code class="px-1 py-0.5 bg-white rounded border border-indigo-200">books</code>៖</p>
+                    <p>១. យក <strong>Project URL</strong> និង <strong>anon / publishable key</strong> ពី <em>Project Settings &gt; API</em> ក្នុង Supabase។</p>
+                    <p>២. ប្រសិនបើមិនបានបញ្ចូលទេ ប្រព័ន្ធនឹងរក្សាទុកក្នុង <strong>LocalStorage</strong> ដោយស្វ័យប្រវត្តិ។</p>
+                </div>
+
+                <div>
+                    <label for="supabase-url-input" class="block text-sm font-medium text-slate-700 mb-1.5">
+                        Supabase Project URL
+                    </label>
+                    <input type="url" id="supabase-url-input" placeholder="https://xxxxxxxxxxxx.supabase.co"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all">
+                </div>
+
+                <div>
+                    <label for="supabase-key-input" class="block text-sm font-medium text-slate-700 mb-1.5">
+                        Supabase Anon / Publishable Key
+                    </label>
+                    <input type="password" id="supabase-key-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all">
+                </div>
+
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" onclick="clearSupabaseConfig()" class="px-3.5 py-2 text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors">
+                        សម្អាត &amp; ប្រើ LocalStorage
+                    </button>
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" onclick="closeSupabaseModal()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                            បោះបង់
+                        </button>
+                        <button type="submit" class="px-5 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm shadow-indigo-600/20 transition-all active:scale-95">
+                            រក្សាទុក និងភ្ជាប់
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Borrow Book Modal (Quick Popup from Row Action) -->
     <div id="borrow-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden modal-animate border border-slate-100">
             <div class="px-6 py-4 bg-primary-600 text-white flex items-center justify-between">
@@ -412,7 +465,7 @@
 
                 <div>
                     <label for="borrower-meta" class="block text-sm font-medium text-slate-700 mb-1.5">
-                        ទំនាក់ទំនង / ថ្នាក់ / អត្តលេខ <span class="text-rose-500">*</span>
+                        ថ្នាក់ / អត្តលេខ / ទំនាក់ទំនង <span class="text-rose-500">*</span>
                     </label>
                     <input type="text" id="borrower-meta" required placeholder="ឧ. ថ្នាក់ 12A · 012 345 678"
                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
@@ -448,7 +501,7 @@
         </div>
     </div>
 
-    <!-- Add New Book Modal (Optional Quick Trigger from Header) -->
+    <!-- Add New Book Modal (Quick Trigger from Header) -->
     <div id="add-book-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden modal-animate border border-slate-100">
             <div class="px-6 py-4 bg-primary-600 text-white flex items-center justify-between">
@@ -463,8 +516,8 @@
 
             <form id="modal-add-book-form" class="p-6 space-y-4">
                 <div>
-                    <label for="modal-book-id" class="block text-sm font-medium text-slate-700 mb-1.5">លេខកូដសៀវភៅ <span class="text-rose-500">*</span></label>
-                    <input type="text" id="modal-book-id" required placeholder="ឧ. BK-008"
+                    <label for="modal-book-code" class="block text-sm font-medium text-slate-700 mb-1.5">លេខកូដសៀវភៅ <span class="text-rose-500">*</span></label>
+                    <input type="text" id="modal-book-code" required placeholder="ឧ. BK-008"
                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
                 </div>
                 <div>
@@ -476,18 +529,6 @@
                     <label for="modal-book-author" class="block text-sm font-medium text-slate-700 mb-1.5">អ្នកនិពន្ធ <span class="text-rose-500">*</span></label>
                     <input type="text" id="modal-book-author" required placeholder="ឈ្មោះអ្នកនិពន្ធ..."
                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
-                </div>
-                <div>
-                    <label for="modal-book-category" class="block text-sm font-medium text-slate-700 mb-1.5">ប្រភេទសៀវភៅ</label>
-                    <select id="modal-book-category"
-                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
-                        <option value="អក្សរសិល្ប៍">អក្សរសិល្ប៍</option>
-                        <option value="ប្រវត្តិសាស្ត្រ">ប្រវត្តិសាស្ត្រ</option>
-                        <option value="វិទ្យាសាស្ត្រ">វិទ្យាសាស្ត្រ</option>
-                        <option value="បច្ចេកវិទ្យា">បច្ចេកវិទ្យា</option>
-                        <option value="អភិវឌ្ឍន៍ខ្លួន">អភិវឌ្ឍន៍ខ្លួន</option>
-                        <option value="ទូទៅ">ទូទៅ</option>
-                    </select>
                 </div>
 
                 <div class="pt-2 flex items-center justify-end gap-3">
@@ -526,82 +567,94 @@
 
     <!-- Application Logic -->
     <script>
-        // Storage Key (v2 includes borrowerContact and dueDate)
-        const STORAGE_KEY = 'khmer_library_books_v2';
-        const LEGACY_STORAGE_KEY = 'khmer_library_books_v1';
+        // =====================================================================
+        // DEFAULT SUPABASE CONFIGURATION
+        // Fill in url and anonKey here for automatic cloud connection across
+        // all devices, or configure via the "កំណត់ Supabase" button in the UI.
+        // =====================================================================
+        const DEFAULT_SUPABASE_CONFIG = {
+            url: '',
+            anonKey: ''
+        };
 
-        // Sample Initial Data (6 Khmer Books with realistic borrower & due date examples)
+        const SUPABASE_TABLE = 'books';
+        const SUPABASE_CONFIG_STORAGE_KEY = 'khmer_library_supabase_config_v1';
+        const LOCAL_BOOKS_STORAGE_KEY = 'khmer_library_books_v3';
+
+        // Sample Initial Data (6 Khmer Books)
         const sampleBooks = [
             {
                 id: 'BK-001',
+                code: 'BK-001',
                 title: 'ទុំទាវ (Tum Teav)',
                 author: 'ព្រះភិក្ខុ សោម',
-                category: 'អក្សរសិល្ប៍',
                 status: 'available',
-                borrower: '',
-                borrowerContact: '',
-                borrowDate: '',
-                dueDate: ''
+                borrower_name: null,
+                borrower_info: null,
+                borrow_date: null,
+                due_date: null
             },
             {
                 id: 'BK-002',
+                code: 'BK-002',
                 title: 'ផ្កាស្រពោន (Phka Sropoun)',
                 author: 'នូ ហាច',
-                category: 'អក្សរសិល្ប៍',
                 status: 'borrowed',
-                borrower: 'ចាន់ សុភា',
-                borrowerContact: 'ថ្នាក់ទី 11B · ID: S1104',
-                borrowDate: '2026-11-15',
-                dueDate: '2026-11-29'
+                borrower_name: 'ចាន់ សុភា',
+                borrower_info: 'ថ្នាក់ទី 11B · ID: S1104',
+                borrow_date: '2026-11-15',
+                due_date: '2026-11-29'
             },
             {
                 id: 'BK-003',
+                code: 'BK-003',
                 title: 'ប្រវត្តិសាស្ត្រខ្មែរ សម័យអង្គរ',
                 author: 'ត្រឹង ងា',
-                category: 'ប្រវត្តិសាស្ត្រ',
                 status: 'available',
-                borrower: '',
-                borrowerContact: '',
-                borrowDate: '',
-                dueDate: ''
+                borrower_name: null,
+                borrower_info: null,
+                borrow_date: null,
+                due_date: null
             },
             {
                 id: 'BK-004',
+                code: 'BK-004',
                 title: 'មូលដ្ឋានគ្រឹះនៃការសរសេរកម្មវិធីកុំព្យូទ័រ',
                 author: 'សុខ វិបុល',
-                category: 'បច្ចេកវិទ្យា',
                 status: 'borrowed',
-                borrower: 'លី ហេង',
-                borrowerContact: 'IT ឆ្នាំទី២ · 012 889 102',
-                borrowDate: '2026-12-01',
-                dueDate: '2026-12-15'
+                borrower_name: 'លី ហេង',
+                borrower_info: 'IT ឆ្នាំទី២ · 012 889 102',
+                borrow_date: '2026-12-01',
+                due_date: '2026-12-15'
             },
             {
                 id: 'BK-005',
+                code: 'BK-005',
                 title: 'គន្លឹះនៃភាពជោគជ័យក្នុងការសិក្សា',
                 author: 'បណ្ឌិត កែវ វណ្ណា',
-                category: 'អភិវឌ្ឍន៍ខ្លួន',
                 status: 'available',
-                borrower: '',
-                borrowerContact: '',
-                borrowDate: '',
-                dueDate: ''
+                borrower_name: null,
+                borrower_info: null,
+                borrow_date: null,
+                due_date: null
             },
             {
                 id: 'BK-006',
+                code: 'BK-006',
                 title: 'រូបវិទ្យា និងចក្រវាឡទំនើប',
                 author: 'ហ៊ុន សារ៉ាត់',
-                category: 'វិទ្យាសាស្ត្រ',
                 status: 'available',
-                borrower: '',
-                borrowerContact: '',
-                borrowDate: '',
-                dueDate: ''
+                borrower_name: null,
+                borrower_info: null,
+                borrow_date: null,
+                due_date: null
             }
         ];
 
         // App State
         let books = [];
+        let supabaseClient = null;
+        let isUsingSupabase = false;
         let confirmCallback = null;
 
         // DOM Elements
@@ -615,6 +668,8 @@
         const borrowModal = document.getElementById('borrow-modal');
         const borrowForm = document.getElementById('borrow-form');
         const confirmModal = document.getElementById('confirm-modal');
+        const supabaseModal = document.getElementById('supabase-modal');
+        const supabaseConfigForm = document.getElementById('supabase-config-form');
 
         // Quick Borrow DOM Elements
         const quickBorrowForm = document.getElementById('quick-borrow-form');
@@ -648,8 +703,8 @@
 
         // Check if a borrowed book is overdue compared to today
         function isBookOverdue(book) {
-            if (book.status !== 'borrowed' || !book.dueDate) return false;
-            return book.dueDate < getTodayISO();
+            if (book.status !== 'borrowed' || !book.due_date) return false;
+            return book.due_date < getTodayISO();
         }
 
         // Initialize Quick Borrow Default Dates
@@ -666,57 +721,240 @@
             showToast('បានកំណត់ថ្ងៃកំណត់សង ១៤ ថ្ងៃបន្ទាប់ពីថ្ងៃខ្ចី។', 'info');
         }
 
-        // Initialize Application
-        function initApp() {
-            const savedData = localStorage.getItem(STORAGE_KEY);
-            if (savedData) {
-                try {
-                    const parsed = JSON.parse(savedData);
-                    books = Array.isArray(parsed) ? parsed.map(normalizeBook) : [...sampleBooks];
-                } catch (e) {
-                    books = [...sampleBooks];
-                    saveBooks();
-                }
-            } else {
-                // Migrate legacy v1 data if present
-                const legacyData = localStorage.getItem(LEGACY_STORAGE_KEY);
-                if (legacyData) {
-                    try {
-                        const parsedLegacy = JSON.parse(legacyData);
-                        books = Array.isArray(parsedLegacy) ? parsedLegacy.map(normalizeBook) : [...sampleBooks];
-                        saveBooks();
-                    } catch (e) {
-                        books = [...sampleBooks];
-                        saveBooks();
-                    }
-                } else {
-                    books = [...sampleBooks];
-                    saveBooks();
-                }
-            }
-
-            initQuickBorrowDates();
-            renderApp();
-        }
-
-        // Normalize book fields for consistency
-        function normalizeBook(book) {
+        // Normalize book record to match Supabase schema (id, code, title, author, status, borrower_name, borrower_info, borrow_date, due_date)
+        function normalizeBook(raw) {
+            const code = String(raw.code || raw.id || '').trim().toUpperCase();
+            const id = String(raw.id || code).trim();
             return {
-                id: String(book.id || '').trim(),
-                title: String(book.title || '').trim(),
-                author: String(book.author || '').trim(),
-                category: String(book.category || 'ទូទៅ').trim(),
-                status: book.status === 'borrowed' ? 'borrowed' : 'available',
-                borrower: String(book.borrower || '').trim(),
-                borrowerContact: String(book.borrowerContact || '').trim(),
-                borrowDate: String(book.borrowDate || '').trim(),
-                dueDate: String(book.dueDate || '').trim()
+                id,
+                code: code || id,
+                title: String(raw.title || '').trim(),
+                author: String(raw.author || '').trim(),
+                status: raw.status === 'borrowed' ? 'borrowed' : 'available',
+                borrower_name: raw.borrower_name ? String(raw.borrower_name).trim() : null,
+                borrower_info: raw.borrower_info ? String(raw.borrower_info).trim() : null,
+                borrow_date: raw.borrow_date ? String(raw.borrow_date).trim() : null,
+                due_date: raw.due_date ? String(raw.due_date).trim() : null
             };
         }
 
-        // Save to LocalStorage
-        function saveBooks() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+        // Read saved or default Supabase config
+        function getEffectiveSupabaseConfig() {
+            let saved = { url: '', anonKey: '' };
+            try {
+                const raw = localStorage.getItem(SUPABASE_CONFIG_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    saved = {
+                        url: String(parsed.url || '').trim(),
+                        anonKey: String(parsed.anonKey || '').trim()
+                    };
+                }
+            } catch (err) {
+                console.warn('Could not read saved Supabase config:', err);
+            }
+
+            const defaultUrl = String(DEFAULT_SUPABASE_CONFIG.url || '').trim();
+            const defaultKey = String(DEFAULT_SUPABASE_CONFIG.anonKey || '').trim();
+
+            return {
+                url: saved.url || defaultUrl,
+                anonKey: saved.anonKey || defaultKey
+            };
+        }
+
+        // Update connection badge and footer status
+        function updateConnectionUI(state) {
+            const badge = document.getElementById('db-status-badge');
+            const dot = document.getElementById('db-status-dot');
+            const text = document.getElementById('db-status-text');
+            const footerNote = document.getElementById('footer-storage-note');
+
+            if (state === 'connected') {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
+                text.textContent = 'Supabase';
+                footerNote.textContent = 'ទិន្នន័យកំពុងធ្វើសមកាលកម្មជាមួយ Supabase PostgreSQL (និងបម្រុងទុកក្នុង LocalStorage)';
+            } else if (state === 'fallback') {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 shrink-0';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+                text.textContent = 'LocalStorage (Fallback)';
+                footerNote.textContent = 'មិនអាចភ្ជាប់ Supabase បាន — កំពុងប្រើ LocalStorage ជាបណ្ដោះអាសន្ន';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 shrink-0';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
+                text.textContent = 'LocalStorage';
+                footerNote.textContent = 'ប្រើប្រាស់ LocalStorage (អាចភ្ជាប់ Supabase PostgreSQL តាមប៊ូតុង «កំណត់ Supabase»)';
+            }
+        }
+
+        // Save books to LocalStorage
+        function saveLocalBooks() {
+            try {
+                localStorage.setItem(LOCAL_BOOKS_STORAGE_KEY, JSON.stringify(books));
+            } catch (err) {
+                console.error('LocalStorage save failed:', err);
+            }
+        }
+
+        // Load books from LocalStorage (or seed sampleBooks)
+        function loadLocalBooks() {
+            try {
+                const saved = localStorage.getItem(LOCAL_BOOKS_STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        return parsed.map(normalizeBook);
+                    }
+                }
+            } catch (err) {
+                console.warn('Failed to parse local books:', err);
+            }
+            const seeded = sampleBooks.map(normalizeBook);
+            localStorage.setItem(LOCAL_BOOKS_STORAGE_KEY, JSON.stringify(seeded));
+            return seeded;
+        }
+
+        // Initialize or refresh Supabase client and fetch books
+        async function connectAndLoadBooks(showConnectToast = false) {
+            const config = getEffectiveSupabaseConfig();
+            supabaseClient = null;
+            isUsingSupabase = false;
+
+            if (config.url && config.anonKey && window.supabase && typeof window.supabase.createClient === 'function') {
+                try {
+                    supabaseClient = window.supabase.createClient(config.url, config.anonKey);
+                    const { data, error } = await supabaseClient
+                        .from(SUPABASE_TABLE)
+                        .select('*')
+                        .order('created_at', { ascending: false });
+
+                    if (error) {
+                        throw error;
+                    }
+
+                    isUsingSupabase = true;
+                    updateConnectionUI('connected');
+                    books = Array.isArray(data) ? data.map(normalizeBook) : [];
+                    saveLocalBooks();
+
+                    if (showConnectToast) {
+                        showToast('បានភ្ជាប់ទៅកាន់ Supabase PostgreSQL ដោយជោគជ័យ!', 'success');
+                    }
+                    return;
+                } catch (err) {
+                    console.error('Supabase connection/fetch error:', err);
+                    isUsingSupabase = false;
+                    supabaseClient = null;
+                    updateConnectionUI('fallback');
+                    books = loadLocalBooks();
+                    if (showConnectToast) {
+                        showToast('ភ្ជាប់ Supabase មិនបានសម្រេច — កំពុងប្រើ LocalStorage ជំនួស។', 'error');
+                    }
+                    return;
+                }
+            }
+
+            updateConnectionUI('local');
+            books = loadLocalBooks();
+        }
+
+        // Persist a single book record (upsert to Supabase if connected, always cache locally)
+        async function persistBookRecord(book, isNew = false) {
+            const normalized = normalizeBook(book);
+            saveLocalBooks();
+
+            if (!isUsingSupabase || !supabaseClient) {
+                return true;
+            }
+
+            try {
+                const { error } = await supabaseClient
+                    .from(SUPABASE_TABLE)
+                    .upsert(normalized, { onConflict: 'id' });
+
+                if (error) {
+                    throw error;
+                }
+                return true;
+            } catch (err) {
+                console.error('Supabase upsert failed:', err);
+                showToast(
+                    isNew
+                        ? 'បានរក្សាទុកក្នុង LocalStorage តែផ្ញើទៅ Supabase មានបញ្ហា។'
+                        : 'បានធ្វើបច្ចុប្បន្នភាពក្នុង LocalStorage តែផ្ញើទៅ Supabase មានបញ្ហា។',
+                    'error'
+                );
+                return false;
+            }
+        }
+
+        // Delete a book record from Supabase (if connected) and LocalStorage
+        async function removeBookRecord(bookId) {
+            saveLocalBooks();
+
+            if (!isUsingSupabase || !supabaseClient) {
+                return true;
+            }
+
+            try {
+                const { error } = await supabaseClient
+                    .from(SUPABASE_TABLE)
+                    .delete()
+                    .eq('id', bookId);
+
+                if (error) {
+                    throw error;
+                }
+                return true;
+            } catch (err) {
+                console.error('Supabase delete failed:', err);
+                showToast('បានលុបពី LocalStorage តែលុបពី Supabase មានបញ្ហា។', 'error');
+                return false;
+            }
+        }
+
+        // Replace all books (used when resetting sample data)
+        async function replaceAllBooks(newBookList) {
+            books = newBookList.map(normalizeBook);
+            saveLocalBooks();
+
+            if (!isUsingSupabase || !supabaseClient) {
+                return true;
+            }
+
+            try {
+                const { error: delError } = await supabaseClient
+                    .from(SUPABASE_TABLE)
+                    .delete()
+                    .neq('id', '');
+
+                if (delError) {
+                    throw delError;
+                }
+
+                if (books.length > 0) {
+                    const { error: insError } = await supabaseClient
+                        .from(SUPABASE_TABLE)
+                        .insert(books);
+
+                    if (insError) {
+                        throw insError;
+                    }
+                }
+                return true;
+            } catch (err) {
+                console.error('Supabase reset failed:', err);
+                showToast('បានស្ដារទិន្នន័យគំរូក្នុង LocalStorage តែធ្វើសមកាលកម្ម Supabase មានបញ្ហា។', 'error');
+                return false;
+            }
+        }
+
+        // Initialize Application
+        async function initApp() {
+            initQuickBorrowDates();
+            await connectAndLoadBooks(false);
+            renderApp();
         }
 
         // Render Stats, Quick Borrow Selector & Table
@@ -732,10 +970,9 @@
             const availableBooks = books.filter(b => b.status === 'available');
             const borrowedBooks = books.filter(b => b.status === 'borrowed');
 
-            // Unique active borrowers among currently borrowed books
             const uniqueBorrowers = new Set(
                 borrowedBooks
-                    .map(b => `${b.borrower.trim().toLowerCase()}|${b.borrowerContact.trim().toLowerCase()}`)
+                    .map(b => `${String(b.borrower_name || '').trim().toLowerCase()}|${String(b.borrower_info || '').trim().toLowerCase()}`)
                     .filter(key => key !== '|')
             );
             const activeBorrowersCount = borrowedBooks.length > 0 ? Math.max(uniqueBorrowers.size, 1) : 0;
@@ -779,7 +1016,7 @@
             availableBooks.forEach(book => {
                 const option = document.createElement('option');
                 option.value = book.id;
-                option.textContent = `[${book.id}] ${book.title} — ${book.author}`;
+                option.textContent = `[${book.code}] ${book.title} — ${book.author}`;
                 if (book.id === currentSelection) {
                     option.selected = true;
                 }
@@ -792,24 +1029,23 @@
             const typedCode = this.value.trim().toUpperCase();
             if (!typedCode) return;
 
-            const matchedBook = books.find(b => b.id.toUpperCase() === typedCode);
-            if (matchedBook) {
-                if (matchedBook.status === 'available') {
-                    quickBookSelect.value = matchedBook.id;
-                } else {
-                    quickBookSelect.value = '';
-                }
+            const matchedBook = books.find(b => b.code.toUpperCase() === typedCode || b.id.toUpperCase() === typedCode);
+            if (matchedBook && matchedBook.status === 'available') {
+                quickBookSelect.value = matchedBook.id;
+            } else {
+                quickBookSelect.value = '';
             }
         });
 
         quickBookSelect.addEventListener('change', function() {
             if (this.value) {
-                quickBookCode.value = this.value;
+                const book = books.find(b => b.id === this.value);
+                if (book) quickBookCode.value = book.code;
             }
         });
 
         // Quick Borrow Form Submission from Main Screen
-        quickBorrowForm.addEventListener('submit', function(e) {
+        quickBorrowForm.addEventListener('submit', async function(e) {
             e.preventDefault();
 
             const borrowerName = quickBorrowerName.value.trim();
@@ -817,12 +1053,11 @@
             const borrowDate = quickBorrowDate.value;
             const dueDate = quickDueDate.value;
 
-            // Resolve selected book either from dropdown or code box
             const typedCode = quickBookCode.value.trim().toUpperCase();
             let targetBookId = quickBookSelect.value;
 
             if (!targetBookId && typedCode) {
-                const bookByCode = books.find(b => b.id.toUpperCase() === typedCode);
+                const bookByCode = books.find(b => b.code.toUpperCase() === typedCode || b.id.toUpperCase() === typedCode);
                 if (!bookByCode) {
                     showToast(`រកមិនឃើញលេខកូដសៀវភៅ "${typedCode}" ទេ!`, 'error');
                     quickBookCode.focus();
@@ -851,15 +1086,14 @@
             const bookIndex = books.findIndex(b => b.id === targetBookId);
             if (bookIndex !== -1) {
                 books[bookIndex].status = 'borrowed';
-                books[bookIndex].borrower = borrowerName;
-                books[bookIndex].borrowerContact = borrowerMeta;
-                books[bookIndex].borrowDate = borrowDate;
-                books[bookIndex].dueDate = dueDate;
+                books[bookIndex].borrower_name = borrowerName;
+                books[bookIndex].borrower_info = borrowerMeta;
+                books[bookIndex].borrow_date = borrowDate;
+                books[bookIndex].due_date = dueDate;
 
-                saveBooks();
+                await persistBookRecord(books[bookIndex], false);
                 renderApp();
 
-                // Clear borrower & book fields while keeping convenient dates
                 quickBorrowerName.value = '';
                 quickBorrowerMeta.value = '';
                 quickBookCode.value = '';
@@ -878,20 +1112,6 @@
             return `${parts[2]}/${parts[1]}/${parts[0]}`;
         }
 
-        // Get Category Badge Color
-        function getCategoryBadge(category) {
-            const styles = {
-                'អក្សរសិល្ប៍': 'bg-purple-50 text-purple-700 border-purple-200',
-                'ប្រវត្តិសាស្ត្រ': 'bg-orange-50 text-orange-700 border-orange-200',
-                'វិទ្យាសាស្ត្រ': 'bg-cyan-50 text-cyan-700 border-cyan-200',
-                'បច្ចេកវិទ្យា': 'bg-blue-50 text-blue-700 border-blue-200',
-                'អភិវឌ្ឍន៍ខ្លួន': 'bg-teal-50 text-teal-700 border-teal-200',
-                'ទូទៅ': 'bg-slate-100 text-slate-700 border-slate-200'
-            };
-            const badgeClass = styles[category] || styles['ទូទៅ'];
-            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-medium border ${badgeClass}">${escapeHTML(category)}</span>`;
-        }
-
         // Escape HTML to prevent XSS
         function escapeHTML(str) {
             const div = document.createElement('div');
@@ -905,14 +1125,23 @@
             const filter = statusFilter.value;
 
             const filteredBooks = books.filter(book => {
+                const overdue = isBookOverdue(book);
                 const matchesSearch =
-                    book.id.toLowerCase().includes(query) ||
+                    book.code.toLowerCase().includes(query) ||
                     book.title.toLowerCase().includes(query) ||
                     book.author.toLowerCase().includes(query) ||
-                    (book.borrower && book.borrower.toLowerCase().includes(query)) ||
-                    (book.borrowerContact && book.borrowerContact.toLowerCase().includes(query));
+                    (book.borrower_name && book.borrower_name.toLowerCase().includes(query)) ||
+                    (book.borrower_info && book.borrower_info.toLowerCase().includes(query));
 
-                const matchesStatus = filter === 'all' || book.status === filter;
+                let matchesStatus = true;
+                if (filter === 'available') {
+                    matchesStatus = book.status === 'available';
+                } else if (filter === 'borrowed') {
+                    matchesStatus = book.status === 'borrowed';
+                } else if (filter === 'overdue') {
+                    matchesStatus = overdue;
+                }
+
                 return matchesSearch && matchesStatus;
             });
 
@@ -932,7 +1161,6 @@
 
                 const isAvailable = book.status === 'available';
 
-                // Status & Borrower Details HTML
                 let statusHTML = '';
                 if (isAvailable) {
                     statusHTML = `
@@ -952,13 +1180,13 @@
                                កំពុងខ្ចី
                            </span>`;
 
-                    const contactLine = book.borrowerContact
-                        ? `<p class="text-slate-500"><i class="fa-solid fa-address-card text-slate-400 mr-1"></i> ${escapeHTML(book.borrowerContact)}</p>`
+                    const contactLine = book.borrower_info
+                        ? `<p class="text-slate-500"><i class="fa-solid fa-address-card text-slate-400 mr-1"></i> ${escapeHTML(book.borrower_info)}</p>`
                         : '';
 
-                    const dueLine = book.dueDate
+                    const dueLine = book.due_date
                         ? `<p class="${overdue ? 'text-rose-600 font-semibold' : 'text-slate-500'}">
-                               <i class="fa-regular fa-clock mr-1"></i> កំណត់សង៖ ${formatDate(book.dueDate)}
+                               <i class="fa-regular fa-clock mr-1"></i> កំណត់សង៖ ${formatDate(book.due_date)}
                            </p>`
                         : '';
 
@@ -966,16 +1194,15 @@
                         <div class="space-y-1">
                             ${statusBadge}
                             <div class="text-xs text-slate-600 pl-0.5 space-y-0.5">
-                                <p class="font-semibold text-slate-800"><i class="fa-solid fa-user text-slate-400 mr-1"></i> ${escapeHTML(book.borrower)}</p>
+                                <p class="font-semibold text-slate-800"><i class="fa-solid fa-user text-slate-400 mr-1"></i> ${escapeHTML(book.borrower_name || '-')}</p>
                                 ${contactLine}
-                                <p class="text-slate-400"><i class="fa-regular fa-calendar mr-1"></i> ខ្ចីថ្ងៃទី៖ ${formatDate(book.borrowDate)}</p>
+                                <p class="text-slate-400"><i class="fa-regular fa-calendar mr-1"></i> ខ្ចីថ្ងៃទី៖ ${formatDate(book.borrow_date)}</p>
                                 ${dueLine}
                             </div>
                         </div>
                     `;
                 }
 
-                // Action Buttons HTML
                 const actionButtonHTML = isAvailable
                     ? `<button type="button" onclick="openBorrowModal('${escapeHTML(book.id)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-primary-700 bg-primary-50 hover:bg-primary-100 border border-primary-200/80 rounded-xl transition-colors">
                            <i class="fa-solid fa-hand-holding-hand"></i>
@@ -988,16 +1215,13 @@
 
                 tr.innerHTML = `
                     <td class="py-4 px-4 sm:px-6 font-mono text-xs font-semibold text-slate-600 whitespace-nowrap align-top">
-                        ${escapeHTML(book.id)}
+                        ${escapeHTML(book.code)}
                     </td>
                     <td class="py-4 px-4 sm:px-6 font-semibold text-slate-800 align-top">
                         ${escapeHTML(book.title)}
                     </td>
                     <td class="py-4 px-4 sm:px-6 text-slate-600 align-top">
                         ${escapeHTML(book.author)}
-                    </td>
-                    <td class="py-4 px-4 sm:px-6 whitespace-nowrap align-top">
-                        ${getCategoryBadge(book.category)}
                     </td>
                     <td class="py-4 px-4 sm:px-6 align-top">
                         ${statusHTML}
@@ -1017,42 +1241,42 @@
         }
 
         // Helper to insert a new book cleanly
-        function createBookRecord(id, title, author, category) {
-            const normalizedId = id.trim().toUpperCase();
-            if (books.some(b => b.id.toUpperCase() === normalizedId)) {
+        async function createBookRecord(code, title, author) {
+            const normalizedCode = code.trim().toUpperCase();
+            if (books.some(b => b.code.toUpperCase() === normalizedCode || b.id.toUpperCase() === normalizedCode)) {
                 showToast('លេខកូដសៀវភៅនេះមានរួចហើយ! សូមប្រើលេខកូដផ្សេង។', 'error');
                 return false;
             }
 
-            const newBook = {
-                id: normalizedId,
+            const newBook = normalizeBook({
+                id: normalizedCode,
+                code: normalizedCode,
                 title: title.trim(),
                 author: author.trim(),
-                category: category.trim() || 'ទូទៅ',
                 status: 'available',
-                borrower: '',
-                borrowerContact: '',
-                borrowDate: '',
-                dueDate: ''
-            };
+                borrower_name: null,
+                borrower_info: null,
+                borrow_date: null,
+                due_date: null
+            });
 
             books.unshift(newBook);
-            saveBooks();
+            await persistBookRecord(newBook, true);
             renderApp();
             showToast(`បានបន្ថែមសៀវភៅ "${newBook.title}" ដោយជោគជ័យ!`, 'success');
             return true;
         }
 
         // Main Form Add New Book Event Handler
-        addBookForm.addEventListener('submit', function(e) {
+        addBookForm.addEventListener('submit', async function(e) {
             e.preventDefault();
-            const idInput = document.getElementById('book-id');
+            const codeInput = document.getElementById('book-code');
             const titleInput = document.getElementById('book-title');
             const authorInput = document.getElementById('book-author');
-            const categoryInput = document.getElementById('book-category');
 
-            if (!createBookRecord(idInput.value, titleInput.value, authorInput.value, categoryInput.value)) {
-                idInput.focus();
+            const created = await createBookRecord(codeInput.value, titleInput.value, authorInput.value);
+            if (!created) {
+                codeInput.focus();
                 return;
             }
             addBookForm.reset();
@@ -1063,7 +1287,7 @@
             modalAddBookForm.reset();
             addBookModal.classList.remove('hidden');
             addBookModal.classList.add('flex');
-            setTimeout(() => document.getElementById('modal-book-id').focus(), 100);
+            setTimeout(() => document.getElementById('modal-book-code').focus(), 100);
         }
 
         function closeAddBookModal() {
@@ -1071,19 +1295,62 @@
             addBookModal.classList.remove('flex');
         }
 
-        modalAddBookForm.addEventListener('submit', function(e) {
+        modalAddBookForm.addEventListener('submit', async function(e) {
             e.preventDefault();
-            const idInput = document.getElementById('modal-book-id');
+            const codeInput = document.getElementById('modal-book-code');
             const titleInput = document.getElementById('modal-book-title-input');
             const authorInput = document.getElementById('modal-book-author');
-            const categoryInput = document.getElementById('modal-book-category');
 
-            if (!createBookRecord(idInput.value, titleInput.value, authorInput.value, categoryInput.value)) {
-                idInput.focus();
+            const created = await createBookRecord(codeInput.value, titleInput.value, authorInput.value);
+            if (!created) {
+                codeInput.focus();
                 return;
             }
             closeAddBookModal();
         });
+
+        // Supabase Configuration Modal Functions
+        function openSupabaseModal() {
+            const config = getEffectiveSupabaseConfig();
+            document.getElementById('supabase-url-input').value = config.url;
+            document.getElementById('supabase-key-input').value = config.anonKey;
+            supabaseModal.classList.remove('hidden');
+            supabaseModal.classList.add('flex');
+            setTimeout(() => document.getElementById('supabase-url-input').focus(), 100);
+        }
+
+        function closeSupabaseModal() {
+            supabaseModal.classList.add('hidden');
+            supabaseModal.classList.remove('flex');
+        }
+
+        supabaseConfigForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const url = document.getElementById('supabase-url-input').value.trim();
+            const anonKey = document.getElementById('supabase-key-input').value.trim();
+
+            try {
+                localStorage.setItem(SUPABASE_CONFIG_STORAGE_KEY, JSON.stringify({ url, anonKey }));
+            } catch (err) {
+                console.warn('Could not save Supabase config:', err);
+            }
+
+            closeSupabaseModal();
+            await connectAndLoadBooks(true);
+            renderApp();
+        });
+
+        async function clearSupabaseConfig() {
+            try {
+                localStorage.removeItem(SUPABASE_CONFIG_STORAGE_KEY);
+            } catch (err) {
+                console.warn('Could not clear Supabase config:', err);
+            }
+            closeSupabaseModal();
+            await connectAndLoadBooks(false);
+            renderApp();
+            showToast('បានសម្អាតការកំណត់ Supabase និងប្តូរមកប្រើ LocalStorage។', 'info');
+        }
 
         // Search & Filter Listeners
         searchInput.addEventListener('input', renderTable);
@@ -1097,7 +1364,7 @@
             const today = getTodayISO();
             document.getElementById('borrow-book-id').value = book.id;
             document.getElementById('modal-book-title').textContent = book.title;
-            document.getElementById('modal-book-code').textContent = `លេខកូដ៖ ${book.id}`;
+            document.getElementById('modal-book-code').textContent = `លេខកូដ៖ ${book.code}`;
             document.getElementById('borrower-name').value = '';
             document.getElementById('borrower-meta').value = '';
             document.getElementById('borrow-date').value = today;
@@ -1114,7 +1381,7 @@
         }
 
         // Borrow Modal Form Submit
-        borrowForm.addEventListener('submit', function(e) {
+        borrowForm.addEventListener('submit', async function(e) {
             e.preventDefault();
 
             const bookId = document.getElementById('borrow-book-id').value;
@@ -1132,12 +1399,12 @@
             const bookIndex = books.findIndex(b => b.id === bookId);
             if (bookIndex !== -1) {
                 books[bookIndex].status = 'borrowed';
-                books[bookIndex].borrower = borrowerName;
-                books[bookIndex].borrowerContact = borrowerMeta;
-                books[bookIndex].borrowDate = borrowDate;
-                books[bookIndex].dueDate = dueDate;
+                books[bookIndex].borrower_name = borrowerName;
+                books[bookIndex].borrower_info = borrowerMeta;
+                books[bookIndex].borrow_date = borrowDate;
+                books[bookIndex].due_date = dueDate;
 
-                saveBooks();
+                await persistBookRecord(books[bookIndex], false);
                 renderApp();
                 closeBorrowModal();
                 showToast(`បានកត់ត្រាការខ្ចីសៀវភៅជូន "${borrowerName}" រួចរាល់!`, 'success');
@@ -1151,17 +1418,18 @@
 
             openConfirmModal({
                 title: 'បញ្ជាក់ការសងសៀវភៅ',
-                message: `តើអ្នកខ្ចីឈ្មោះ "${book.borrower}" បានសងសៀវភៅ "${book.title}" វិញហើយមែនទេ?`,
+                message: `តើអ្នកខ្ចីឈ្មោះ "${book.borrower_name || '-'}" បានសងសៀវភៅ "${book.title}" វិញហើយមែនទេ?`,
                 icon: 'fa-rotate-left',
                 iconBg: 'bg-emerald-100 text-emerald-600',
                 btnBg: 'bg-emerald-600 hover:bg-emerald-700',
-                onConfirm: () => {
+                onConfirm: async () => {
                     book.status = 'available';
-                    book.borrower = '';
-                    book.borrowerContact = '';
-                    book.borrowDate = '';
-                    book.dueDate = '';
-                    saveBooks();
+                    book.borrower_name = null;
+                    book.borrower_info = null;
+                    book.borrow_date = null;
+                    book.due_date = null;
+
+                    await persistBookRecord(book, false);
                     renderApp();
                     showToast(`សៀវភៅ "${book.title}" ត្រូវបានសងវិញ និងត្រឡប់មកទំនេរវិញ!`, 'success');
                 }
@@ -1175,13 +1443,13 @@
 
             openConfirmModal({
                 title: 'បញ្ជាក់ការលុបសៀវភៅ',
-                message: `តើអ្នកពិតជាចង់លុបសៀវភៅ "${book.title}" (${book.id}) ចេញពីប្រព័ន្ធមែនទេ?`,
+                message: `តើអ្នកពិតជាចង់លុបសៀវភៅ "${book.title}" (${book.code}) ចេញពីប្រព័ន្ធមែនទេ?`,
                 icon: 'fa-trash-can',
                 iconBg: 'bg-rose-100 text-rose-600',
                 btnBg: 'bg-rose-600 hover:bg-rose-700',
-                onConfirm: () => {
+                onConfirm: async () => {
                     books = books.filter(b => b.id !== bookId);
-                    saveBooks();
+                    await removeBookRecord(bookId);
                     renderApp();
                     showToast(`បានលុបសៀវភៅ "${book.title}" ចេញពីបញ្ជី!`, 'info');
                 }
@@ -1196,9 +1464,9 @@
                 icon: 'fa-rotate-right',
                 iconBg: 'bg-indigo-100 text-indigo-600',
                 btnBg: 'bg-indigo-600 hover:bg-indigo-700',
-                onConfirm: () => {
-                    books = JSON.parse(JSON.stringify(sampleBooks));
-                    saveBooks();
+                onConfirm: async () => {
+                    const freshSamples = JSON.parse(JSON.stringify(sampleBooks));
+                    await replaceAllBooks(freshSamples);
                     initQuickBorrowDates();
                     renderApp();
                     showToast('បានស្ដារទិន្នន័យគំរូឡើងវិញដោយជោគជ័យ!', 'success');
@@ -1231,9 +1499,10 @@
             confirmCallback = null;
         }
 
-        document.getElementById('confirm-yes-btn').addEventListener('click', () => {
-            if (confirmCallback) confirmCallback();
+        document.getElementById('confirm-yes-btn').addEventListener('click', async () => {
+            const cb = confirmCallback;
             closeConfirmModal();
+            if (cb) await cb();
         });
 
         // Export to CSV (with UTF-8 BOM for proper Khmer display in Excel)
@@ -1247,10 +1516,9 @@
                 'លេខកូដសៀវភៅ',
                 'ចំណងជើងសៀវភៅ',
                 'អ្នកនិពន្ធ',
-                'ប្រភេទសៀវភៅ',
                 'ស្ថានភាព',
                 'ឈ្មោះអ្នកខ្ចី',
-                'ទំនាក់ទំនង/ថ្នាក់/អត្តលេខ',
+                'ថ្នាក់/អត្តលេខ/ទំនាក់ទំនង',
                 'កាលបរិច្ឆេទខ្ចី',
                 'ថ្ងៃកំណត់សង'
             ];
@@ -1261,15 +1529,14 @@
                     : (isBookOverdue(book) ? 'ហួសកំណត់សង' : 'កំពុងខ្ចី');
 
                 return [
-                    `"${book.id.replace(/"/g, '""')}"`,
-                    `"${book.title.replace(/"/g, '""')}"`,
-                    `"${book.author.replace(/"/g, '""')}"`,
-                    `"${book.category.replace(/"/g, '""')}"`,
+                    `"${String(book.code || '').replace(/"/g, '""')}"`,
+                    `"${String(book.title || '').replace(/"/g, '""')}"`,
+                    `"${String(book.author || '').replace(/"/g, '""')}"`,
                     `"${statusLabel}"`,
-                    `"${(book.borrower || '-').replace(/"/g, '""')}"`,
-                    `"${(book.borrowerContact || '-').replace(/"/g, '""')}"`,
-                    `"${(book.borrowDate || '-').replace(/"/g, '""')}"`,
-                    `"${(book.dueDate || '-').replace(/"/g, '""')}"`
+                    `"${String(book.borrower_name || '-').replace(/"/g, '""')}"`,
+                    `"${String(book.borrower_info || '-').replace(/"/g, '""')}"`,
+                    `"${String(book.borrow_date || '-').replace(/"/g, '""')}"`,
+                    `"${String(book.due_date || '-').replace(/"/g, '""')}"`
                 ];
             });
 
@@ -1332,6 +1599,7 @@
                 closeBorrowModal();
                 closeAddBookModal();
                 closeConfirmModal();
+                closeSupabaseModal();
             }
         });
 
@@ -1345,6 +1613,10 @@
 
         confirmModal.addEventListener('click', (e) => {
             if (e.target === confirmModal) closeConfirmModal();
+        });
+
+        supabaseModal.addEventListener('click', (e) => {
+            if (e.target === supabaseModal) closeSupabaseModal();
         });
 
         // Start App
