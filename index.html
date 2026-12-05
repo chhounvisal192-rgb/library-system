@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រងបណ្ណាល័យ | Library Management System</title>
+    
+    <!-- Google Fonts: Kantumruy Pro & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Kantumruy Pro"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar for smooth aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        
+        /* Smooth modal animation */
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        .modal-animate {
+            animation: fadeInScale 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 space-x-reverse gap-3">
+                <div class="bg-primary-600 text-white p-2.5 rounded-xl shadow-md shadow-primary-500/20">
+                    <i class="fa-solid fa-book-open-reader text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">ប្រព័ន្ធគ្រប់គ្រងបណ្ណាល័យ</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">គ្រប់គ្រងការខ្ចី និងសងសៀវភៅប្រកបដោយប្រសិទ្ធភាព</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="resetToSampleData()" title="ស្ដារទិន្នន័យគំរូឡើងវិញ" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span class="hidden md:inline">ទិន្នន័យគំរូ</span>
+                </button>
+                <button onclick="exportToCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm shadow-emerald-600/20 transition-all active:scale-95">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>នាំចេញ CSV</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+        
+        <!-- 1. Dashboard Summary Cards -->
+        <section aria-label="ស្ថិតិសង្ខេប" class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+            <!-- Total Books Card -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500 mb-1">សៀវភៅសរុបទាំងអស់</p>
+                    <h2 id="stat-total" class="text-3xl font-bold text-slate-900">0</h2>
+                    <p class="text-xs text-slate-400 mt-1">ចំនួនក្បាលក្នុងបញ្ជី</p>
+                </div>
+                <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-books"></i>
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+            </div>
+
+            <!-- Available Books Card -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500 mb-1">សៀវភៅនៅទំនេរ (អាចខ្ចីបាន)</p>
+                    <h2 id="stat-available" class="text-3xl font-bold text-emerald-600">0</h2>
+                    <p class="text-xs text-emerald-600/70 mt-1">មាននៅលើធ្នើរ</p>
+                </div>
+                <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+            </div>
+
+            <!-- Borrowed Books Card -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500 mb-1">សៀវភៅកំពុងត្រូវបានខ្ចី</p>
+                    <h2 id="stat-borrowed" class="text-3xl font-bold text-amber-600">0</h2>
+                    <p class="text-xs text-amber-600/70 mt-1">កំពុងស្ថិតនៅអ្នកអាន</p>
+                </div>
+                <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-hand-holding-hand"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Add New Book Form -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50/70 border-b border-slate-200/80 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center">
+                        <i class="fa-solid fa-plus"></i>
+                    </span>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-800">បញ្ចូលព័ត៌មានសៀវភៅថ្មី</h3>
+                </div>
+            </div>
+            
+            <form id="add-book-form" class="p-5 sm:p-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+                    <!-- Book ID -->
+                    <div class="lg:col-span-2">
+                        <label for="book-id" class="block text-sm font-medium text-slate-700 mb-1.5">លេខកូដសៀវភៅ <span class="text-rose-500">*</span></label>
+                        <input type="text" id="book-id" required placeholder="ឧ. BK-007"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
+                    </div>
+
+                    <!-- Book Title -->
+                    <div class="lg:col-span-4">
+                        <label for="book-title" class="block text-sm font-medium text-slate-700 mb-1.5">ចំណងជើងសៀវភៅ <span class="text-rose-500">*</span></label>
+                        <input type="text" id="book-title" required placeholder="បញ្ចូលចំណងជើងសៀវភៅ..."
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
+                    </div>
+
+                    <!-- Author -->
+                    <div class="lg:col-span-3">
+                        <label for="book-author" class="block text-sm font-medium text-slate-700 mb-1.5">អ្នកនិពន្ធ <span class="text-rose-500">*</span></label>
+                        <input type="text" id="book-author" required placeholder="ឈ្មោះអ្នកនិពន្ធ..."
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
+                    </div>
+
+                    <!-- Category -->
+                    <div class="lg:col-span-3">
+                        <label for="book-category" class="block text-sm font-medium text-slate-700 mb-1.5">ប្រភេទសៀវភៅ</label>
+                        <select id="book-category"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
+                            <option value="អក្សរសិល្ប៍">អក្សរសិល្ប៍</option>
+                            <option value="ប្រវត្តិសាស្ត្រ">ប្រវត្តិសាស្ត្រ</option>
+                            <option value="វិទ្យាសាស្ត្រ">វិទ្យាសាស្ត្រ</option>
+                            <option value="បច្ចេកវិទ្យា">បច្ចេកវិទ្យា</option>
+                            <option value="អភិវឌ្ឍន៍ខ្លួន">អភិវឌ្ឍន៍ខ្លួន</option>
+                            <option value="ទូទៅ">ទូទៅ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-5 flex justify-end">
+                    <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-medium text-sm rounded-xl shadow-sm shadow-primary-600/20 transition-all active:scale-95">
+                        <i class="fa-solid fa-book-medical"></i>
+                        <span>បន្ថែមសៀវភៅ</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- 3 & 4. Search, Filter & Book List Table -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <!-- Search and Filter Controls -->
+            <div class="p-5 sm:p-6 border-b border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">បញ្ជីសៀវភៅក្នុងបណ្ណាល័យ</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">ស្វែងរក និងគ្រប់គ្រងស្ថានភាពខ្ចី-សងសៀវភៅ</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                    <!-- Search Input -->
+                    <div class="relative flex-grow sm:w-72">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                        </span>
+                        <input type="text" id="search-input" placeholder="ស្វែងរក ចំណងជើង, អ្នកនិពន្ធ, កូដ..."
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
+                    </div>
+
+                    <!-- Status Filter -->
+                    <div class="sm:w-44">
+                        <select id="status-filter"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
+                            <option value="all">ស្ថានភាព៖ ទាំងអស់</option>
+                            <option value="available">នៅទំនេរ</option>
+                            <option value="borrowed">កំពុងខ្ចី</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Responsive Table Container -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50/90 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <th class="py-3.5 px-4 sm:px-6">លេខកូដ</th>
+                            <th class="py-3.5 px-4 sm:px-6">ចំណងជើងសៀវភៅ</th>
+                            <th class="py-3.5 px-4 sm:px-6">អ្នកនិពន្ធ</th>
+                            <th class="py-3.5 px-4 sm:px-6">ប្រភេទ</th>
+                            <th class="py-3.5 px-4 sm:px-6">ស្ថានភាព & ព័ត៌មានអ្នកខ្ចី</th>
+                            <th class="py-3.5 px-4 sm:px-6 text-right">សកម្មភាព</th>
+                        </tr>
+                    </thead>
+                    <tbody id="book-table-body" class="divide-y divide-slate-100 text-sm">
+                        <!-- Rows will be populated dynamically via JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State (Hidden when books exist) -->
+            <div id="empty-state" class="hidden py-12 px-4 text-center">
+                <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                <h4 class="text-base font-semibold text-slate-700">មិនមានទិន្នន័យសៀវភៅទេ</h4>
+                <p class="text-sm text-slate-500 mt-1">សូមសាកល្បងស្វែងរកពាក្យផ្សេង ឬបន្ថែមសៀវភៅថ្មីខាងលើ។</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <p>© 2026 ប្រព័ន្ធគ្រប់គ្រងបណ្ណាល័យសាមញ្ញ (Library Management System)</p>
+            <p>ទិន្នន័យត្រូវបានរក្សាទុកដោយស្វ័យប្រវត្តិនៅក្នុងកម្មវិធីរុករក (LocalStorage)</p>
+        </div>
+    </footer>
+
+    <!-- Borrow Book Modal -->
+    <div id="borrow-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden modal-animate border border-slate-100">
+            <div class="px-6 py-4 bg-primary-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-hand-holding-hand"></i>
+                    <h3 class="text-base font-bold">កត់ត្រាការខ្ចីសៀវភៅ</h3>
+                </div>
+                <button onclick="closeBorrowModal()" class="text-white/80 hover:text-white transition-colors p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="borrow-form" class="p-6 space-y-4">
+                <input type="hidden" id="borrow-book-id">
+                
+                <!-- Selected Book Info Box -->
+                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80">
+                    <p class="text-xs text-slate-500">សៀវភៅដែលត្រូវខ្ចី៖</p>
+                    <p id="modal-book-title" class="font-bold text-slate-800 text-sm mt-0.5">-</p>
+                    <p id="modal-book-code" class="text-xs text-primary-600 font-medium mt-0.5">-</p>
+                </div>
+
+                <div>
+                    <label for="borrower-name" class="block text-sm font-medium text-slate-700 mb-1.5">
+                        ឈ្មោះអ្នកខ្ចី (សិស្ស / ថ្នាក់ / លេខទូរស័ព្ទ) <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="borrower-name" required placeholder="ឧ. សុខ ដារ៉ា (ថ្នាក់ទី 12A)"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
+                </div>
+
+                <div>
+                    <label for="borrow-date" class="block text-sm font-medium text-slate-700 mb-1.5">
+                        កាលបរិច្ឆេទខ្ចី <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="date" id="borrow-date" required
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeBorrowModal()" class="px-4 py-2.5 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                        បោះបង់
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-xl shadow-sm shadow-primary-600/20 transition-all active:scale-95">
+                        បញ្ជាក់ការខ្ចី
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal (Replaces native confirm/alert) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 modal-animate border border-slate-100 text-center">
+            <div id="confirm-icon-bg" class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4 text-xl">
+                <i id="confirm-icon" class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 id="confirm-title" class="text-lg font-bold text-slate-900 mb-1.5">បញ្ជាក់ការលុប</h3>
+            <p id="confirm-message" class="text-sm text-slate-500 mb-6">តើអ្នកពិតជាចង់លុបសៀវភៅនេះចេញពីបញ្ជីមែនទេ?</p>
+            <div class="flex items-center justify-center gap-3">
+                <button onclick="closeConfirmModal()" class="flex-1 px-4 py-2.5 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                    បោះបង់
+                </button>
+                <button id="confirm-yes-btn" class="flex-1 px-4 py-2.5 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition-colors">
+                    យល់ព្រម
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-xs sm:max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Application Logic -->
+    <script>
+        // Storage Key
+        const STORAGE_KEY = 'khmer_library_books_v1';
+
+        // Sample Initial Data (6 Khmer Books)
+        const sampleBooks = [
+            {
+                id: 'BK-001',
+                title: 'ទុំទាវ (Tum Teav)',
+                author: 'ព្រះភិក្ខុ សោម',
+                category: 'អក្សរសិល្ប៍',
+                status: 'available',
+                borrower: '',
+                borrowDate: ''
+            },
+            {
+                id: 'BK-002',
+                title: 'ផ្កាស្រពោន (Phka Sropoun)',
+                author: 'នូ ហាច',
+                category: 'អក្សរសិល្ប៍',
+                status: 'borrowed',
+                borrower: 'ចាន់ សុភា (ថ្នាក់ទី 11B)',
+                borrowDate: '2026-12-01'
+            },
+            {
+                id: 'BK-003',
+                title: 'ប្រវត្តិសាស្ត្រខ្មែរ សម័យអង្គរ',
+                author: 'ត្រឹង ងា',
+                category: 'ប្រវត្តិសាស្ត្រ',
+                status: 'available',
+                borrower: '',
+                borrowDate: ''
+            },
+            {
+                id: 'BK-004',
+                title: 'មូលដ្ឋានគ្រឹះនៃការសរសេរកម្មវិធីកុំព្យូទ័រ',
+                author: 'សុខ វិបុល',
+                category: 'បច្ចេកវិទ្យា',
+                status: 'borrowed',
+                borrower: 'លី ហេង (និស្សិត IT ឆ្នាំទី២)',
+                borrowDate: '2026-12-03'
+            },
+            {
+                id: 'BK-005',
+                title: 'គន្លឹះនៃភាពជោគជ័យក្នុងការសិក្សា',
+                author: 'បណ្ឌិត កែវ វណ្ណា',
+                category: 'អភិវឌ្ឍន៍ខ្លួន',
+                status: 'available',
+                borrower: '',
+                borrowDate: ''
+            },
+            {
+                id: 'BK-006',
+                title: 'រូបវិទ្យា និងចក្រវាឡទំនើប',
+                author: 'ហ៊ុន សារ៉ាត់',
+                category: 'វិទ្យាសាស្ត្រ',
+                status: 'available',
+                borrower: '',
+                borrowDate: ''
+            }
+        ];
+
+        // App State
+        let books = [];
+        let confirmCallback = null;
+
+        // DOM Elements
+        const bookTableBody = document.getElementById('book-table-body');
+        const emptyState = document.getElementById('empty-state');
+        const searchInput = document.getElementById('search-input');
+        const statusFilter = document.getElementById('status-filter');
+        const addBookForm = document.getElementById('add-book-form');
+        const borrowModal = document.getElementById('borrow-modal');
+        const borrowForm = document.getElementById('borrow-form');
+        const confirmModal = document.getElementById('confirm-modal');
+
+        // Initialize Application
+        function initApp() {
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData) {
+                try {
+                    books = JSON.parse(savedData);
+                } catch (e) {
+                    books = [...sampleBooks];
+                    saveBooks();
+                }
+            } else {
+                books = [...sampleBooks];
+                saveBooks();
+            }
+            renderApp();
+        }
+
+        // Save to LocalStorage
+        function saveBooks() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+        }
+
+        // Render Stats & Table
+        function renderApp() {
+            updateStats();
+            renderTable();
+        }
+
+        // Update Dashboard Summary Cards
+        function updateStats() {
+            const total = books.length;
+            const available = books.filter(b => b.status === 'available').length;
+            const borrowed = books.filter(b => b.status === 'borrowed').length;
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-available').textContent = available;
+            document.getElementById('stat-borrowed').textContent = borrowed;
+        }
+
+        // Format Date for Khmer display (YYYY-MM-DD -> DD/MM/YYYY)
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        // Get Category Badge Color
+        function getCategoryBadge(category) {
+            const styles = {
+                'អក្សរសិល្ប៍': 'bg-purple-50 text-purple-700 border-purple-200',
+                'ប្រវត្តិសាស្ត្រ': 'bg-orange-50 text-orange-700 border-orange-200',
+                'វិទ្យាសាស្ត្រ': 'bg-cyan-50 text-cyan-700 border-cyan-200',
+                'បច្ចេកវិទ្យា': 'bg-blue-50 text-blue-700 border-blue-200',
+                'អភិវឌ្ឍន៍ខ្លួន': 'bg-teal-50 text-teal-700 border-teal-200',
+                'ទូទៅ': 'bg-slate-100 text-slate-700 border-slate-200'
+            };
+            const badgeClass = styles[category] || styles['ទូទៅ'];
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-medium border ${badgeClass}">${escapeHTML(category)}</span>`;
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Render Book List Table
+        function renderTable() {
+            const query = searchInput.value.trim().toLowerCase();
+            const filter = statusFilter.value;
+
+            const filteredBooks = books.filter(book => {
+                const matchesSearch = 
+                    book.id.toLowerCase().includes(query) ||
+                    book.title.toLowerCase().includes(query) ||
+                    book.author.toLowerCase().includes(query) ||
+                    (book.borrower && book.borrower.toLowerCase().includes(query));
+                
+                const matchesStatus = filter === 'all' || book.status === filter;
+                return matchesSearch && matchesStatus;
+            });
+
+            bookTableBody.innerHTML = '';
+
+            if (filteredBooks.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filteredBooks.forEach(book => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 transition-colors group';
+
+                const isAvailable = book.status === 'available';
+
+                // Status & Borrower Details HTML
+                const statusHTML = isAvailable
+                    ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                           នៅទំនេរ
+                       </span>`
+                    : `<div class="space-y-1">
+                           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80">
+                               <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                               កំពុងខ្ចី
+                           </span>
+                           <div class="text-xs text-slate-600 pl-0.5">
+                               <p class="font-medium text-slate-800"><i class="fa-solid fa-user text-slate-400 mr-1"></i> ${escapeHTML(book.borrower)}</p>
+                               <p class="text-slate-400"><i class="fa-regular fa-calendar text-slate-400 mr-1"></i> ខ្ចីថ្ងៃទី៖ ${formatDate(book.borrowDate)}</p>
+                           </div>
+                       </div>`;
+
+                // Action Buttons HTML
+                const actionButtonHTML = isAvailable
+                    ? `<button onclick="openBorrowModal('${escapeHTML(book.id)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-primary-700 bg-primary-50 hover:bg-primary-100 border border-primary-200/80 rounded-xl transition-colors">
+                           <i class="fa-solid fa-hand-holding-hand"></i>
+                           <span>ខ្ចី</span>
+                       </button>`
+                    : `<button onclick="confirmReturnBook('${escapeHTML(book.id)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 rounded-xl transition-colors">
+                           <i class="fa-solid fa-rotate-left"></i>
+                           <span>សងវិញ</span>
+                       </button>`;
+
+                tr.innerHTML = `
+                    <td class="py-4 px-4 sm:px-6 font-mono text-xs font-semibold text-slate-600 whitespace-nowrap">
+                        ${escapeHTML(book.id)}
+                    </td>
+                    <td class="py-4 px-4 sm:px-6 font-semibold text-slate-800">
+                        ${escapeHTML(book.title)}
+                    </td>
+                    <td class="py-4 px-4 sm:px-6 text-slate-600">
+                        ${escapeHTML(book.author)}
+                    </td>
+                    <td class="py-4 px-4 sm:px-6 whitespace-nowrap">
+                        ${getCategoryBadge(book.category)}
+                    </td>
+                    <td class="py-4 px-4 sm:px-6">
+                        ${statusHTML}
+                    </td>
+                    <td class="py-4 px-4 sm:px-6 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center justify-end gap-2">
+                            ${actionButtonHTML}
+                            <button onclick="confirmDeleteBook('${escapeHTML(book.id)}')" title="លុបសៀវភៅ" class="inline-flex items-center justify-center w-8 h-8 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+
+                bookTableBody.appendChild(tr);
+            });
+        }
+
+        // Add New Book Event Handler
+        addBookForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const idInput = document.getElementById('book-id');
+            const titleInput = document.getElementById('book-title');
+            const authorInput = document.getElementById('book-author');
+            const categoryInput = document.getElementById('book-category');
+
+            const id = idInput.value.trim().toUpperCase();
+            const title = titleInput.value.trim();
+            const author = authorInput.value.trim();
+            const category = categoryInput.value;
+
+            // Check duplicate ID
+            if (books.some(b => b.id.toUpperCase() === id)) {
+                showToast('លេខកូដសៀវភៅនេះមានរួចហើយ! សូមប្រើលេខកូដផ្សេង។', 'error');
+                idInput.focus();
+                return;
+            }
+
+            const newBook = {
+                id,
+                title,
+                author,
+                category,
+                status: 'available',
+                borrower: '',
+                borrowDate: ''
+            };
+
+            books.unshift(newBook); // Add to top of list
+            saveBooks();
+            renderApp();
+
+            addBookForm.reset();
+            showToast(`បានបន្ថែមសៀវភៅ "${title}" ដោយជោគជ័យ!`, 'success');
+        });
+
+        // Search & Filter Listeners
+        searchInput.addEventListener('input', renderTable);
+        statusFilter.addEventListener('change', renderTable);
+
+        // Borrow Modal Functions
+        function openBorrowModal(bookId) {
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+
+            document.getElementById('borrow-book-id').value = book.id;
+            document.getElementById('modal-book-title').textContent = book.title;
+            document.getElementById('modal-book-code').textContent = `លេខកូដ៖ ${book.id}`;
+            document.getElementById('borrower-name').value = '';
+            
+            // Set today's date as default
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('borrow-date').value = today;
+
+            borrowModal.classList.remove('hidden');
+            borrowModal.classList.add('flex');
+            setTimeout(() => document.getElementById('borrower-name').focus(), 100);
+        }
+
+        function closeBorrowModal() {
+            borrowModal.classList.add('hidden');
+            borrowModal.classList.remove('flex');
+        }
+
+        // Borrow Form Submit
+        borrowForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const bookId = document.getElementById('borrow-book-id').value;
+            const borrowerName = document.getElementById('borrower-name').value.trim();
+            const borrowDate = document.getElementById('borrow-date').value;
+
+            const bookIndex = books.findIndex(b => b.id === bookId);
+            if (bookIndex !== -1) {
+                books[bookIndex].status = 'borrowed';
+                books[bookIndex].borrower = borrowerName;
+                books[bookIndex].borrowDate = borrowDate;
+
+                saveBooks();
+                renderApp();
+                closeBorrowModal();
+                showToast(`បានកត់ត្រាការខ្ចីសៀវភៅជូន "${borrowerName}" រួចរាល់!`, 'success');
+            }
+        });
+
+        // Return Book Confirmation
+        function confirmReturnBook(bookId) {
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+
+            openConfirmModal({
+                title: 'បញ្ជាក់ការសងសៀវភៅ',
+                message: `តើអ្នកខ្ចីឈ្មោះ "${book.borrower}" បានសងសៀវភៅ "${book.title}" វិញហើយមែនទេ?`,
+                icon: 'fa-rotate-left',
+                iconBg: 'bg-emerald-100 text-emerald-600',
+                btnBg: 'bg-emerald-600 hover:bg-emerald-700',
+                onConfirm: () => {
+                    book.status = 'available';
+                    book.borrower = '';
+                    book.borrowDate = '';
+                    saveBooks();
+                    renderApp();
+                    showToast(`សៀវភៅ "${book.title}" ត្រូវបានសងវិញ និងនៅទំនេរ!`, 'success');
+                }
+            });
+        }
+
+        // Delete Book Confirmation
+        function confirmDeleteBook(bookId) {
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+
+            openConfirmModal({
+                title: 'បញ្ជាក់ការលុបសៀវភៅ',
+                message: `តើអ្នកពិតជាចង់លុបសៀវភៅ "${book.title}" (${book.id}) ចេញពីប្រព័ន្ធមែនទេ?`,
+                icon: 'fa-trash-can',
+                iconBg: 'bg-rose-100 text-rose-600',
+                btnBg: 'bg-rose-600 hover:bg-rose-700',
+                onConfirm: () => {
+                    books = books.filter(b => b.id !== bookId);
+                    saveBooks();
+                    renderApp();
+                    showToast(`បានលុបសៀវភៅ "${book.title}" ចេញពីបញ្ជី!`, 'info');
+                }
+            });
+        }
+
+        // Reset to Sample Data
+        function resetToSampleData() {
+            openConfirmModal({
+                title: 'ស្ដារទិន្នន័យគំរូឡើងវិញ',
+                message: 'សកម្មភាពនេះនឹងជំនួសបញ្ជីបច្ចុប្បន្នដោយទិន្នន័យគំរូដើមទាំង ៦ ក្បាល។ តើអ្នកយល់ព្រមទេ?',
+                icon: 'fa-rotate-right',
+                iconBg: 'bg-indigo-100 text-indigo-600',
+                btnBg: 'bg-indigo-600 hover:bg-indigo-700',
+                onConfirm: () => {
+                    books = JSON.parse(JSON.stringify(sampleBooks));
+                    saveBooks();
+                    renderApp();
+                    showToast('បានស្ដារទិន្នន័យគំរូឡើងវិញដោយជោគជ័យ!', 'success');
+                }
+            });
+        }
+
+        // Custom Confirm Modal Controller
+        function openConfirmModal({ title, message, icon, iconBg, btnBg, onConfirm }) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            
+            const iconBgEl = document.getElementById('confirm-icon-bg');
+            iconBgEl.className = `w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-xl ${iconBg}`;
+            
+            const iconEl = document.getElementById('confirm-icon');
+            iconEl.className = `fa-solid ${icon}`;
+
+            const yesBtn = document.getElementById('confirm-yes-btn');
+            yesBtn.className = `flex-1 px-4 py-2.5 text-sm font-medium text-white rounded-xl shadow-sm transition-colors ${btnBg}`;
+
+            confirmCallback = onConfirm;
+            confirmModal.classList.remove('hidden');
+            confirmModal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+            confirmCallback = null;
+        }
+
+        document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+            if (confirmCallback) confirmCallback();
+            closeConfirmModal();
+        });
+
+        // Export to CSV (with UTF-8 BOM for proper Khmer display in Excel)
+        function exportToCSV() {
+            if (books.length === 0) {
+                showToast('មិនមានទិន្នន័យសៀវភៅសម្រាប់នាំចេញទេ!', 'error');
+                return;
+            }
+
+            const headers = ['លេខកូដសៀវភៅ', 'ចំណងជើងសៀវភៅ', 'អ្នកនិពន្ធ', 'ប្រភេទសៀវភៅ', 'ស្ថានភាព', 'ឈ្មោះអ្នកខ្ចី', 'កាលបរិច្ឆេទខ្ចី'];
+            
+            const rows = books.map(book => [
+                `"${book.id.replace(/"/g, '""')}"`,
+                `"${book.title.replace(/"/g, '""')}"`,
+                `"${book.author.replace(/"/g, '""')}"`,
+                `"${book.category.replace(/"/g, '""')}"`,
+                `"${book.status === 'available' ? 'នៅទំនេរ' : 'កំពុងខ្ចី'}"`,
+                `"${(book.borrower || '-').replace(/"/g, '""')}"`,
+                `"${(book.borrowDate || '-').replace(/"/g, '""')}"`
+            ]);
+
+            // Add UTF-8 BOM (\uFEFF) so Excel opens Khmer Unicode properly
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            
+            const today = new Date().toISOString().split('T')[0];
+            link.setAttribute('href', url);
+            link.setAttribute('download', `បញ្ជីសៀវភៅបណ្ណាល័យ_${today}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('បាននាំចេញឯកសារ CSV រួចរាល់!', 'success');
+        }
+
+        // Toast Notification System
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const styles = {
+                success: 'bg-slate-900 text-white border-emerald-500',
+                error: 'bg-rose-600 text-white border-rose-800',
+                info: 'bg-slate-800 text-white border-slate-600'
+            };
+
+            const icons = {
+                success: '<i class="fa-solid fa-circle-check text-emerald-400"></i>',
+                error: '<i class="fa-solid fa-circle-exclamation text-white"></i>',
+                info: '<i class="fa-solid fa-circle-info text-sky-400"></i>'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border-l-4 text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <span class="text-base">${icons[type] || icons.info}</span>
+                <span class="leading-snug">${escapeHTML(message)}</span>
+            `;
+
+            container.appendChild(toast);
+
+            // Trigger animation
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            // Auto remove after 3.5s
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Close modals on Escape key or backdrop click
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeBorrowModal();
+                closeConfirmModal();
+            }
+        });
+
+        borrowModal.addEventListener('click', (e) => {
+            if (e.target === borrowModal) closeBorrowModal();
+        });
+
+        confirmModal.addEventListener('click', (e) => {
+            if (e.target === confirmModal) closeConfirmModal();
+        });
+
+        // Start App
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
